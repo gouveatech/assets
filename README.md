@@ -36,8 +36,10 @@ $catalog = (new AssetCatalog())
 $build = (new AssetCompiler(__DIR__ . '/assets-src'))->compile($catalog);
 $manifest = (new AssetPublisher(__DIR__ . '/public/assets'))->publish($build);
 
-// Runtime can load the checked manifest without constructing a compiler.
-$manifest = \GouveaTech\Assets\AssetManifest::load(__DIR__ . '/public/assets/asset-manifest.json');
+// Runtime loads the manifest without constructing a compiler. `false` skips re-hashing every published
+// file on each request; the content-hashed URLs and SRI already protect the browser. Verify the files once
+// per deployment instead (`AssetManifest::load($path)` or `$manifest->verifyIntegrity($dir)` in a release or health check).
+$manifest = \GouveaTech\Assets\AssetManifest::load(__DIR__ . '/public/assets/asset-manifest.json', false);
 $renderer = new HtmlAssetRenderer(new AssetUrlResolver($manifest, '/assets'));
 echo $renderer->stylesheet('site.css');
 echo $renderer->importMap($requestNonce);
@@ -50,7 +52,7 @@ The JavaScript files use native ES modules. `AssetUrlResolver::importMap()` maps
 
 Stylesheets and module entry scripts are emitted as external resources with Subresource Integrity. The renderer does not attach integrity metadata to each transitive JavaScript import. The ImportMap is JSON in an inline `<script type="importmap">` element, as required by current browser HTML semantics. Supply a fresh, unpredictable response nonce to `HtmlAssetRenderer::importMap()` and put the same nonce in the response `Content-Security-Policy` header. If the policy uses a nonce based `script-src`, pass that nonce to `moduleScript()` too. Do not add `unsafe-inline` to make the map work. If policy uses hashes instead, calculate and maintain the hash for the exact serialized JSON emitted by the application; external scripts also need a matching CSP source policy.
 
-Serve hashed files with `Cache-Control: public, max-age=31536000, immutable`. Revalidate the manifest or deliver it with a short/no-cache policy. New builds write immutable files first and atomically replace the manifest last. Old hashed files are intentionally retained; garbage collection should be a separate deployment task that respects active releases and CDN caches.
+Serve hashed files with `X-Content-Type-Options: nosniff` and the media type from `AssetType::mimeType()`. Serve SVG files from a cookie-less origin or add `Content-Security-Policy: sandbox` to their responses, because a directly opened SVG can run script. Serve hashed files with `Cache-Control: public, max-age=31536000, immutable`. Revalidate the manifest or deliver it with a short/no-cache policy. New builds write immutable files first and atomically replace the manifest last. Published files take the permissions of the publishing process (its `umask`); make sure the web server's account can read them. Old hashed files are intentionally retained; garbage collection should be a separate deployment task that respects active releases and CDN caches.
 
 To use a CDN, pass an HTTPS prefix with no credentials, query, or fragment:
 

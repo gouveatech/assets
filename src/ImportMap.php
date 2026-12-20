@@ -74,6 +74,9 @@ final class ImportMap
         ) {
             throw new AssetException('An import map URL is invalid.');
         }
+        if (str_starts_with($url, '//')) {
+            throw new AssetException('An import map URL must not be protocol-relative.');
+        }
         if (str_starts_with($url, '/')) {
             foreach (explode('/', trim($url, '/')) as $segment) {
                 if ($segment === '' || $segment === '.' || $segment === '..') {

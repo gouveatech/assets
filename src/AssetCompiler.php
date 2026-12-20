@@ -16,9 +16,8 @@ final class AssetCompiler
         private readonly int $maxAssetBytes = 16_777_216,
         private readonly int $maxTotalBytes = 67_108_864,
     ) {
-        clearstatcache(true, $sourceRoot);
         $realRoot = realpath($sourceRoot);
-        if ($realRoot === false || !is_dir($realRoot) || is_link($sourceRoot)) {
+        if ($realRoot === false || !is_dir($realRoot) || !DirectoryGuard::isPlainDirectory($sourceRoot)) {
             throw new AssetException('The configured asset source root is unavailable.');
         }
         if ($maxAssetBytes < 1 || $maxTotalBytes < $maxAssetBytes) {
@@ -117,7 +116,7 @@ final class AssetCompiler
     private function resolveSourcePath(string $relativePath): string
     {
         clearstatcache(true, $this->sourceRoot);
-        if (is_link($this->sourceRoot) || realpath($this->sourceRoot) === false) {
+        if (!DirectoryGuard::isPlainDirectory($this->sourceRoot) || realpath($this->sourceRoot) === false) {
             throw new AssetException('The configured asset source root changed during compilation.');
         }
 

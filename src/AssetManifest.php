@@ -9,6 +9,9 @@ use stdClass;
 /** Validated runtime metadata loaded separately from the build and publication steps. */
 final class AssetManifest
 {
+    /** Largest manifest file that `load()` accepts; `AssetPublisher` refuses to publish a larger one. */
+    public const MAX_FILE_BYTES = 4_194_304;
+
     /** @param array<string, AssetRecord> $assets */
     private function __construct(private readonly array $assets)
     {
@@ -138,7 +141,7 @@ final class AssetManifest
         if ($root === false || $resolved === false || !self::samePath(dirname($resolved), $root)) {
             throw new AssetException('The asset manifest path is invalid.');
         }
-        $json = self::readRegularFile($resolved, 4_194_304, 'The asset manifest');
+        $json = self::readRegularFile($resolved, self::MAX_FILE_BYTES, 'The asset manifest');
         $manifest = self::fromJson($json);
         if ($verifyFiles) {
             $manifest->verifyIntegrity($root);
@@ -160,9 +163,8 @@ final class AssetManifest
 
     public function verifyIntegrity(string $publicDirectory): void
     {
-        clearstatcache(true, $publicDirectory);
-        if (is_link($publicDirectory)) {
-            throw new AssetException('The published asset directory must not be a symbolic link.');
+        if (!DirectoryGuard::isPlainDirectory($publicDirectory)) {
+            throw new AssetException('The published asset directory must be an existing real directory, not a link or junction.');
         }
         $root = realpath($publicDirectory);
         if ($root === false || !is_dir($root)) {

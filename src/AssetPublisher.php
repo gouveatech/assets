@@ -10,15 +10,15 @@ final class AssetPublisher
 
     public function __construct(string $publicDirectory, private readonly string $manifestName = 'asset-manifest.json')
     {
-        $manifestStem = strtolower(pathinfo($manifestName, PATHINFO_FILENAME));
+        // Windows reserves a device name with any extension chain ("nul.v1.json" is still NUL).
+        $manifestStem = strtolower(explode('.', $manifestName, 2)[0]);
         if (preg_match('/\A[A-Za-z0-9][A-Za-z0-9._-]{0,127}\.json\z/D', $manifestName) !== 1
             || in_array($manifestStem, ['con', 'prn', 'aux', 'nul', 'com1', 'com2', 'com3', 'com4', 'com5', 'com6', 'com7', 'com8', 'com9', 'lpt1', 'lpt2', 'lpt3', 'lpt4', 'lpt5', 'lpt6', 'lpt7', 'lpt8', 'lpt9'], true)
         ) {
             throw new AssetException('The manifest filename must be a safe file name.');
         }
-        clearstatcache(true, $publicDirectory);
-        if (is_link($publicDirectory)) {
-            throw new AssetException('The publication directory must not be a symbolic link.');
+        if (!DirectoryGuard::isPlainDirectory($publicDirectory)) {
+            throw new AssetException('The publication directory must be an existing real directory, not a link or junction.');
         }
         $root = realpath($publicDirectory);
         if ($root === false || !is_dir($root)) {
@@ -30,8 +30,12 @@ final class AssetPublisher
     public function publish(AssetBuild $build): AssetManifest
     {
         $json = $build->manifestJson();
+        if (strlen($json) > AssetManifest::MAX_FILE_BYTES) {
+            throw new AssetException('The asset manifest exceeds the size the runtime loader accepts.');
+        }
         $manifest = AssetManifest::fromJson($json);
 
+        $this->assertDirectoryUnchanged();
         $manifestPath = $this->publicDirectory . DIRECTORY_SEPARATOR . $this->manifestName;
         clearstatcache(true, $manifestPath);
         if (is_link($manifestPath)) {
@@ -42,13 +46,30 @@ final class AssetPublisher
         }
 
         foreach ($build->all() as $asset) {
+            $this->assertDirectoryUnchanged();
             $this->writeContentAddressed($asset->record->path, $asset->content());
         }
 
-        $this->writeAtomic($manifestPath, $json, true);
+        // Every referenced file must be present and byte-exact before the manifest can point at it.
+        $this->assertDirectoryUnchanged();
         $manifest->verifyIntegrity($this->publicDirectory);
+        $this->writeAtomic($manifestPath, $json, true);
 
         return $manifest;
+    }
+
+    /** The directory validated at construction must still be that same real, non-link directory. */
+    private function assertDirectoryUnchanged(): void
+    {
+        clearstatcache(true, $this->publicDirectory);
+        $current = realpath($this->publicDirectory);
+        if ($current === false || !DirectoryGuard::isPlainDirectory($this->publicDirectory) || !is_dir($current)
+            || (DIRECTORY_SEPARATOR === '\\'
+                ? strcasecmp($current, $this->publicDirectory) !== 0
+                : $current !== $this->publicDirectory)
+        ) {
+            throw new AssetException('The publication directory changed during publication.');
+        }
     }
 
     private function writeContentAddressed(string $fileName, string $content): void
