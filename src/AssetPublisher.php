@@ -6,6 +6,8 @@ namespace GouveaTech\Assets;
 /** Publishes content-addressed files first and replaces the manifest atomically last. */
 final class AssetPublisher
 {
+    private const REPLACE_ATTEMPTS = 12;
+
     private readonly string $publicDirectory;
 
     public function __construct(string $publicDirectory, private readonly string $manifestName = 'asset-manifest.json')
@@ -208,11 +210,16 @@ final class AssetPublisher
             }
             throw new AssetException('A content-addressed asset could not be published atomically.');
         }
-        if (!@rename($temporary, $target)) {
-            @unlink($temporary);
-            throw new AssetException('A publication file could not be atomically replaced.');
+        // Windows can refuse a rename onto a file that another process is replacing or reading at this
+        // very moment. The failure is transient and the old file stays intact, so retry a bounded number of times.
+        for ($attempt = 0; $attempt < self::REPLACE_ATTEMPTS; ++$attempt) {
+            if (@rename($temporary, $target)) {
+                return true;
+            }
+            usleep(5_000 * ($attempt + 1));
+            clearstatcache(true, $target);
         }
-
-        return true;
+        @unlink($temporary);
+        throw new AssetException('A publication file could not be atomically replaced.');
     }
 }
