@@ -32,7 +32,7 @@ PHP does not provide portable directory-handle-relative no-follow operations on 
 - PHPUnit: 22 tests, 196 assertions, 3 symlink tests skipped because this local Windows process cannot create symlinks.
 - PHPStan maximum, without baseline: passed with no errors.
 - Standard and minified examples: passed.
-- Isolated Composer consumer: copied the candidate into `vendor` without symlinking; strict validation, PSR-4 autoload, and the distributed standard example passed. The Minify adapter is covered by the package suite and minified example.
+- Distribution consumer: `git archive` produced 41 entries with tests, scripts, CI, lock, and mission report excluded. Composer mirrored the exported archive into an isolated consumer's `vendor` directory without symlinking; strict validation, PSR-4 autoload, and the distributed standard example passed. The Minify adapter is covered by the package suite and minified example.
 - GouveaTech Code Audit `scan --changed`: 0 findings.
 
 ## CI and release boundary
