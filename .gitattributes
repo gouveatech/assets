@@ -11,3 +11,4 @@
 /scripts export-ignore
 /composer.lock export-ignore
 /docs/mission export-ignore
+/homologation export-ignore

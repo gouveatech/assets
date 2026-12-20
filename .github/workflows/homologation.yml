@@ -1,0 +1,88 @@
+name: Public homologation
+
+# Installs gouveatech/assets and its companion packages from Packagist only (no path or VCS repositories), runs the
+# live Composer advisory audit, and exercises the published assets in real headless Chrome over HTTP + MVC.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'homologation/**'
+      - '.github/workflows/homologation.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  advisories:
+    name: Live Composer advisory audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          coverage: none
+          tools: composer:v2
+      - name: Prove the advisory endpoint is reachable
+        run: |
+          set -euo pipefail
+          code=$(curl -sS -o advisories.json -w '%{http_code}' 'https://packagist.org/api/security-advisories/?packages[]=gouveatech/assets&packages[]=gouveatech/design-system&packages[]=gouveatech/http&packages[]=gouveatech/mvc&packages[]=gouveatech/core&packages[]=gouveatech/minify&packages[]=nyholm/psr7')
+          echo "HTTP $code"; cat advisories.json; echo
+          test "$code" = "200"
+      - name: Install locked dependencies
+        run: composer install --no-interaction --no-progress
+      - name: Audit the Assets lock file
+        run: |
+          composer --version
+          composer show --locked --no-interaction
+          composer audit --locked --no-interaction
+      - name: Install the public fixture packages
+        working-directory: homologation/browser
+        run: composer install --no-interaction --no-progress
+      - name: Audit the fixture lock file
+        working-directory: homologation/browser
+        run: |
+          composer show --locked --no-interaction
+          composer audit --locked --no-interaction
+
+  browser:
+    name: Chrome / PHP ${{ matrix.php }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.1', '8.5']
+    steps:
+      - uses: actions/checkout@v7
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+          tools: composer:v2
+      - name: Install public packages from Packagist
+        working-directory: homologation/browser
+        run: |
+          composer install --no-interaction --no-progress
+          composer show --locked --no-interaction
+          composer audit --locked --no-interaction
+      - name: Build and publish assets (build step, never at request time)
+        working-directory: homologation/browser
+        run: php build.php
+      - name: Start the loopback HTTP + MVC application
+        working-directory: homologation/browser
+        run: |
+          php -S 127.0.0.1:8771 -t public public/index.php > server.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8771/__manifest > /dev/null && break; sleep 1; done
+          curl -fsS http://127.0.0.1:8771/__manifest
+      - name: Real-browser homologation
+        working-directory: homologation/browser
+        run: |
+          google-chrome --version
+          python3 check.py http://127.0.0.1:8771 | tee browser-check.log
+      - name: Show server log
+        if: always()
+        working-directory: homologation/browser
+        run: cat server.log || true

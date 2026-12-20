@@ -3,3 +3,9 @@
 /.phpstan-cache/
 /build/
 /coverage/
+
+# Browser homologation fixture (Composer install and build output)
+/homologation/browser/vendor/
+/homologation/browser/build/
+/homologation/browser/server.log
+/homologation/browser/browser-check.log
