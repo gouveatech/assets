@@ -1,49 +1,66 @@
-# GT-FRAMEWORK-014-RELEASE-FINAL — Assets v0.1.0
+# GT-FRAMEWORK-014-RELEASE-FINAL - Assets v0.1.0
 
 ## Retomada
 
-- Candidate audited at `9bef60260eb4fedf1d11c645c04d667c4f00fa26`; release-preparation commit `60612f4fc1724417aa537f0e49581ed4b50948da` changes only `CHANGELOG.md`.
-- Annotated tag `v0.1.0` and public GitHub Release point to the release-preparation commit; release CI is green.
-- Fresh Packagist metadata does not contain `gouveatech/assets` or `gouveatech/design-system`; no Packagist consumer or public integration was claimed.
-- Next: owner registration/indexing for both packages, then resume the Packagist-only consumer and integration checks.
+- Assets v0.1.0 is indexed and installed from Packagist ZIP dist; source/dist match 60612f4fc1724417aa537f0e49581ed4b50948da.
+- Design System v0.1.0 is indexed and installed publicly; source/dist match 45a6d4da64e77125ddcca7bd4794ea10091c497f.
+- The 59-test suite, distributed examples, and synthetic HTTP + MVC integration passed against public installed runtimes.
+- Final verdict remains blocked by the unreachable Composer advisory endpoint and Windows headless-browser IPC denial; these checks found no package defect.
 
-## Release state
+## Release
 
-**GitHub release published; public homologation blocked pending Packagist indexing.** The required final verdict `APROVADO, PUBLICADO E HOMOLOGADO` is not asserted because no Packagist-only install or real integration could run.
+**GitHub release published; public dist and synthetic runtime integration verified; final homologation incomplete.** Do not assert APROVADO, PUBLICADO E HOMOLOGADO while the live Composer audit and integrated browser check remain unverified.
 
-- Repository: <https://github.com/gouveatech/assets>
-- Functional audited SHA: `9bef60260eb4fedf1d11c645c04d667c4f00fa26`
-- Audit fixes retained: `81b7c3c` and `ca0c1d4`.
-- Release-preparation SHA: `60612f4fc1724417aa537f0e49581ed4b50948da` (CHANGELOG only).
-- Annotated tag: `v0.1.0`, tagger Angelo Gouvea, targeting `60612f4fc1724417aa537f0e49581ed4b50948da`.
-- GitHub Release: <https://github.com/gouveatech/assets/releases/tag/v0.1.0>, published by `angelogouvea-lab`, stable and not a draft.
-- No prior tag was moved or replaced.
+- Repository: https://github.com/gouveatech/assets
+- Functional audited SHA: 9bef60260eb4fedf1d11c645c04d667c4f00fa26
+- Audit corrections retained: 81b7c3c and ca0c1d4.
+- Release-preparation SHA: 60612f4fc1724417aa537f0e49581ed4b50948da; CHANGELOG only.
+- Annotated tag v0.1.0 targets that SHA; no existing tag was moved.
+- GitHub Release: https://github.com/gouveatech/assets/releases/tag/v0.1.0
+- Packagist: https://packagist.org/packages/gouveatech/assets
 
-## Package and distribution checks
+## Public Composer consumer
 
-- Composer metadata: PHP `>=8.1 <8.6`, MIT, PSR-4 `GouveaTech\\Assets\\` => `src/`, stable minimum stability, and only PHP as a runtime requirement. Minify is optional/build-time; MVC, HTTP, and Design System are suggestions, not dependencies.
-- The `git archive` listing includes runtime source, `composer.json`, LICENSE, README, security documents, API/integration/AI documentation, and both examples. `.gitattributes` excludes tests, benchmarks, CI, development scripts, lockfile, PHPStan config, PHPUnit config, and mission reports.
-- Local `composer check`: strict validation, PHP lint, PHPStan maximum, audit, standard example, and minified example passed. The audit reported no advisories.
-- PHPUnit on local PHP 8.5.13: 59 tests, 377 assertions; five symlink/junction tests skipped because this local Windows identity cannot create those links.
-- CI for the audited SHA: [50677621314 — 11/11 green](https://github.com/gouveatech/assets/actions/runs/50677621314). Windows job logs show 59 tests and zero skips; Ubuntu logs show 59 tests with one Windows-only junction test skipped.
-- CI for the release-preparation commit: [50687573546 — 11/11 green](https://github.com/gouveatech/assets/actions/runs/50687573546), PHP 8.1–8.5 on Ubuntu and Windows plus Code Audit and git-meta.
-- Code Audit `scan --changed` and `git-meta` reported zero findings. The release changelog commit used the authorized Angelo Gouvea identity.
+An isolated temporary consumer installed only stable Packagist ZIP dist packages. No path/VCS repository, alias, or minimum-stability override was used; Composer preferred dist. composer validate --strict passed.
 
-## Packagist and integration status
+| Package | Version | source/dist ref | Install |
+|---|---|---|---|
+| gouveatech/assets | v0.1.0 | 60612f4fc1724417aa537f0e49581ed4b50948da | ZIP dist |
+| gouveatech/design-system | v0.1.0 | 45a6d4da64e77125ddcca7bd4794ea10091c497f | ZIP dist |
+| gouveatech/minify | v0.1.2 | 7d2b2fe8c7245e65c9c098caf30f70cb75210d3d | ZIP dist |
+| gouveatech/mvc | v0.1.0 | 2ffd4d3ca38def00668e1c0c5ff09bd64bae400c | ZIP dist |
+| gouveatech/http | v0.1.0 | caa27f3def185970f5f816efff54e8eaab0c6091 | ZIP dist |
+| gouveatech/core | v0.1.0 | e03116a64232126ba6fedffca6709a9e9142c47c | ZIP dist, transitive |
 
-On 2026-12-20, `composer show --all gouveatech/assets` returned `Package "gouveatech/assets" not found` using a fresh isolated Composer home/cache. A second fresh metadata check returned the same for `gouveatech/design-system`. Therefore:
+Every lock source/dist reference matched and installed.json reported dist. PHPUnit ran the complete 59-test Assets suite with the consumer vendor autoloader: 377 assertions and five local Windows symlink/junction skips because this runner identity cannot create links. CI [50677621314 - 11/11 green](https://github.com/gouveatech/assets/actions/runs/50677621314) had no skips on Windows and one Windows-only junction skip on Ubuntu. Both distributed standard and minified examples passed from vendor.
 
-- No stable `gouveatech/assets:^0.1.0` Packagist install was possible.
-- Packagist source/dist references, installed version, autoload in a public consumer, and public consumer functional checks remain unverified.
-- The requested Assets + Design System + Minify + MVC + HTTP integration was not run; using a local archive or VCS repository would not satisfy the mission.
-- Packagist currently lists stable `gouveatech/minify v0.1.2`, `gouveatech/mvc v0.1.0`, and `gouveatech/http v0.1.0`. Design System has a stable GitHub `v0.1.0` tag and release, but its package is not indexed on Packagist.
+composer audit --locked could not reach Packagist advisories because the configured local proxy refused the connection. composer audit --locked --ignore-unreachable returned no advisories from available local data; this is not a successful live audit and is not recorded as clean.
 
-Owner action required:
+## Public integration
 
-1. Submit <https://github.com/gouveatech/assets> at <https://packagist.org/packages/submit> and confirm `v0.1.0` is indexed.
-2. Submit <https://github.com/gouveatech/design-system> at the same Packagist page and confirm its stable `v0.1.0` is indexed.
-3. Resume the Packagist-only Assets install and the requested real integration after both are available.
+A temporary PHP application used only installed public packages. It generated Design System CSS with ThemeSet, TenantTheme, and CssRenderer; Assets compiled and published it with optional Minify; MVC rendered pages; Core HTTP provider and HTTP Kernel served HTML, CSS, and modules over controlled loopback.
 
-## Environment note
+- Foundation CSS bytes matched SHA-256 d50674b24e3aa597fb48768932eba3aff872ff366b8a051b67be06b374d609ba and SRI sha256-1QZ0sk46pZf7SHaJMuujr/hy/zZrigUbZ74Gs3TWCbo=.
+- Runtime manifest rehash passed. Served CSS/modules matched manifest bytes, MIME types, SRI, immutable cache headers, and nosniff.
+- A second build changed a content-addressed URL, retained the old immutable file, and updated the manifest. Publication completed with a valid manifest and no temporary files.
+- ImportMap, module delivery, CSS/JS minification, light/dark markers, and separate alpha/beta tenant stylesheets passed. Each tenant page referenced only its own scoped override.
+- Both pages returned HTTP 200 through HTTP Kernel and MVC. CSP used default-src 'none', same-origin external CSS/scripts, one unpredictable nonce for ImportMap and module script, and no unsafe-inline.
 
-The installed Composer binary emitted a warning that it is outdated; the required commands completed successfully, and the release CI matrix passed. No environment-level Composer update was made in this mission.
+The integrated page was not validated in a browser. Chrome and Edge headless failed to start in this Windows runner because Crashpad/IPC returned access denied (Win32 error 5). This is an environment limitation, not proof of a browser defect or successful responsive validation. Claudinho's independent Design System report records its package browser checks at 1920, 1440, 1366, 1280, 1024, 768, and 390 px across 42 combinations with no horizontal overflow; that evidence does not validate this integrated page.
+
+## Quality, audit, and verdict
+
+- composer validate --strict: passed in public consumer.
+- composer audit --locked: blocked by unreachable remote advisory endpoint; offline fallback cannot establish current status.
+- Assets suite and distributed examples: passed as stated above.
+- Public loopback integration passed for manifest, hash/SRI, ImportMap, minification, publication completion, cache busting, MVC render, HTTP delivery, CSP, and tenant asset isolation.
+- Code Audit on changed content: zero findings. Prior git metadata audit had zero findings; final report commit will be checked before push.
+- No Assets product defect was identified. Remaining blocks are verification limits of this runner, not a known defect deferred under policy 6A.
+
+## Credential handling
+
+The earlier exposed credential was a GitHub OAuth token. This mission did not print or query its value and did not verify or assume that it was rotated.
+
+## Final verdict
+
+**BLOCKED - partial public homologation completed.** Assets v0.1.0 is published and installed from the correct Packagist dist; package tests, examples, and non-browser integration passed. Do not record final approval until a live locked Composer audit and integrated browser check at the seven required widths can run in a suitable environment.
