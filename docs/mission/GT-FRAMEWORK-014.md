@@ -4,8 +4,9 @@
 
 - Implemented and locally verified deterministic compilation, content-addressed publication, manifest validation, URL/ImportMap rendering, and optional Minify integration.
 - The candidate keeps build, publication, and runtime resolution explicit; there is no request-time build or mandatory frontend runtime.
-- Local Windows symlink creation is unavailable, so three symlink regressions are skipped locally; Ubuntu CI must execute them.
-- Next: commit and push the candidate, confirm the full PHP 8.1–8.5 Ubuntu/Windows CI, then record the final SHA and verdict.
+- Functional implementation: `384434e2db94c0f72948de7fd5716ed72c7db107`; distribution export correction: `55a0110497c5315f312250f3c23e70d07a045d77`; archive-consumer evidence: `c44246d26319717381e9a06207e017c9d5ad5b75`.
+- GitHub Actions run `50674932669` passed all 11 jobs, including PHP 8.1–8.5 on Ubuntu and Windows and Code Audit; local Windows cannot create symlinks, but the matrix passed.
+- Next: verify the report commit's CI and release the governance reservation. No tag, GitHub Release, or Packagist publication is in scope.
 
 ## Scope and architecture
 
@@ -37,6 +38,10 @@ PHP does not provide portable directory-handle-relative no-follow operations on 
 
 ## CI and release boundary
 
-The workflow covers PHP 8.1, 8.2, 8.3, 8.4, and 8.5 on Ubuntu and Windows, plus Code Audit content and commit-metadata jobs. Remote CI is pending until the initial push to `main` and must be green before the candidate is declared ready for independent audit.
+The workflow covers PHP 8.1, 8.2, 8.3, 8.4, and 8.5 on Ubuntu and Windows, plus Code Audit content and commit-metadata jobs. GitHub Actions run [50674932669](https://github.com/gouveatech/assets/actions/runs/50674932669), for commit `c44246d26319717381e9a06207e017c9d5ad5b75`, completed successfully: **11/11 jobs green**. This includes the three symlink regression cases on the CI platforms that support creating symlinks.
+
+The functional candidate is `384434e2db94c0f72948de7fd5716ed72c7db107`; `55a0110497c5315f312250f3c23e70d07a045d77` fixes Composer distribution exclusions; `c44246d26319717381e9a06207e017c9d5ad5b75` records successful verification of the exported archive in an isolated consumer. The report-only commit follows these candidate commits.
+
+**Verdict: CANDIDATE PRONTO PARA AUDITORIA.** The code and distribution checks passed locally and the published CI matrix is green. The temporary consumer used the exported Git archive through Composer mirroring, not Packagist, because publication is expressly outside this mission.
 
 This mission does not create a tag or GitHub Release and does not publish to Packagist.
