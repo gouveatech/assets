@@ -1,0 +1,68 @@
+{
+  "name": "gouveatech/assets",
+  "description": "A deterministic PHP-first asset pipeline with content hashing and native browser import maps.",
+  "type": "library",
+  "license": "MIT",
+  "keywords": ["assets", "importmap", "sha256", "csp", "php"],
+  "homepage": "https://github.com/gouveatech/assets",
+  "authors": [
+    { "name": "Angelo Gouvea", "homepage": "https://github.com/gouveatech" }
+  ],
+  "support": {
+    "issues": "https://github.com/gouveatech/assets/issues",
+    "source": "https://github.com/gouveatech/assets",
+    "security": "https://github.com/gouveatech/assets/security/policy"
+  },
+  "require": {
+    "php": ">=8.1 <8.6"
+  },
+  "require-dev": {
+    "gouveatech/minify": "^0.1.2",
+    "phpstan/phpstan": "^2.1",
+    "phpunit/phpunit": "^10.5"
+  },
+  "suggest": {
+    "gouveatech/minify": "Optional build-time CSS and JavaScript minification through MinifyAdapter (v0.1.2).",
+    "gouveatech/mvc": "Optional use of the HTML asset renderer in MVC templates.",
+    "gouveatech/http": "Optional delivery of the published manifest and immutable asset responses.",
+    "gouveatech/design-system": "Optional publication of design-system CSS and font assets."
+  },
+  "autoload": {
+    "psr-4": {
+      "GouveaTech\\Assets\\": "src/"
+    }
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "GouveaTech\\Assets\\Tests\\": "tests/"
+    }
+  },
+  "scripts": {
+    "validate-metadata": "composer validate --strict",
+    "lint": "php scripts/lint.php",
+    "test": "phpunit --configuration phpunit.xml.dist",
+    "analyse": "phpstan analyse --no-progress --memory-limit=1G",
+    "security-audit": "composer audit --locked",
+    "example": "php examples/build.php",
+    "example-minified": "php examples/build-minified.php",
+    "check": [
+      "@validate-metadata",
+      "@lint",
+      "@test",
+      "@analyse",
+      "@security-audit",
+      "@example",
+      "@example-minified"
+    ]
+  },
+  "config": {
+    "sort-packages": true,
+    "allow-plugins": {},
+    "platform-check": true,
+    "platform": {
+      "php": "8.1.0"
+    }
+  },
+  "minimum-stability": "stable",
+  "prefer-stable": true
+}
