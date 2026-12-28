@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1 - 2026-12-28
+
+- Correct the README Composer constraint so a fresh install selects the source-available 0.2 release.
+
 ## 0.2.0 - 2026-12-27
 
 - Apply the approved GouveaTech source-available license terms. The published v0.1.0 release remains under its original terms.

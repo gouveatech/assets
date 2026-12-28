@@ -9,7 +9,7 @@ A PHP-first asset build and publication library. It creates reproducible SHA-256
 - No Node.js runtime or frontend framework
 
 ```sh
-composer require gouveatech/assets:^0.1
+composer require gouveatech/assets:^0.2
 ```
 
 Optional integrations are not required by the package. For build-time minification, install `gouveatech/minify:^0.1.2`. MVC templates can use the renderer directly; HTTP delivery and design-system assets remain consumer integrations.
