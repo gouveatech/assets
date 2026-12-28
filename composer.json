@@ -2,7 +2,7 @@
   "name": "gouveatech/assets",
   "description": "A deterministic PHP-first asset pipeline with content hashing and native browser import maps.",
   "type": "library",
-  "license": "MIT",
+  "license": "(MIT AND LicenseRef-GouveaTech-Source-Available-1.0)",
   "keywords": ["assets", "importmap", "sha256", "csp", "php"],
   "homepage": "https://github.com/gouveatech/assets",
   "authors": [

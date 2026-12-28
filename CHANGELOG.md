@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.0 - 2026-12-27
+
+- Apply the approved GouveaTech source-available license terms. The published v0.1.0 release remains under its original terms.
+- No PHP API or runtime requirements changed.
+
 ## 0.1.0 — 2026-12-20
 
 - First stable release of the PHP-first asset pipeline: explicit asset catalogs, deterministic SHA-256 filenames and SRI, validated manifests, atomic publication, runtime URL resolution, and native ES module ImportMaps.

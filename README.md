@@ -73,3 +73,7 @@ php vendor/gouveatech/assets/examples/build-minified.php
 The first example is self-contained. The second requires the optional Minify package. Both build from the files shipped with this package and use a temporary output directory unless otherwise documented in the script.
 
 See [API](docs/API.md), [integration](docs/INTEGRATION.md), [architecture](ARCHITECTURE.md), and [threat model](THREAT-MODEL.md).
+
+## License
+
+Version 0.2.0 is source-available under the MIT License, Commons Clause 1.0 and GouveaTech Commercial Integration and Attribution Addendum 1.0. It permits free use, study, modification, redistribution and integration into commercial software and paid SaaS products with substantial independent functionality, including where the package contributes substantially to product value. Selling or hosting the Software itself, or a substantially equivalent renamed or mechanically modified package, remains restricted. Preserve original notices and identify authorship accurately. The published v0.1.0 release remains under its original terms. This is not an OSI-approved Open Source license. See [LICENSE](LICENSE).
